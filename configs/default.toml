@@ -1,0 +1,8 @@
+# Resolve paths relative to this file, regardless of the working directory.
+data_dir = "../data"
+artifacts_dir = "../artifacts"
+random_seed = 42
+
+[duckdb]
+threads = 2
+memory_mb = 512

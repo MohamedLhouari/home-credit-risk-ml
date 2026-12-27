@@ -1,0 +1,57 @@
+# Python environments, builds and local tools
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.tmp
+.coverage*
+htmlcov/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.kaggle/
+kaggle.json
+access_token
+credentials.json
+secrets.toml
+*.key
+*.pem
+configs/*.local.toml
+
+# Private data and local databases
+data/
+*.csv
+*.csv.gz
+*.zip
+*.parquet
+*.duckdb
+*.duckdb.wal
+!tests/fixtures/synthetic/*.csv
+
+# Derived outputs, predictions, model files and experiment logs
+artifacts/
+predictions/
+submissions/
+models/
+mlruns/
+mlartifacts/
+mlflow.db*
+*.joblib
+*.pkl
+*.pickle
+*.ubj
+*.onnx
+*.log

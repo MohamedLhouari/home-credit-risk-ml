@@ -1,0 +1,54 @@
+x-study: &study
+  type: bind
+  source: ${HC_ARTIFACTS:-./artifacts}/reports/phase5.json
+  target: /app/artifacts/reports/phase5.json
+  read_only: true
+  bind:
+    create_host_path: false
+
+services:
+  api:
+    image: home-credit-risk:local
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - *study
+      - type: bind
+        source: ${HC_ARTIFACTS:-./artifacts}/models/phase5
+        target: /app/artifacts/models/phase5
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  dashboard:
+    image: home-credit-risk:local
+    pull_policy: never
+    command: ["python", "-m", "streamlit", "run", "dashboard/app.py", "--server.address=0.0.0.0", "--server.port=8501", "--browser.serverAddress=127.0.0.1"]
+    environment:
+      HOME_CREDIT_API_HOST: api
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - *study
+      - type: bind
+        source: ${HC_ARTIFACTS:-./artifacts}/reports/inference.json
+        target: /app/artifacts/reports/inference.json
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s

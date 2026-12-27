@@ -1,0 +1,47 @@
+/* Keep the interactive controls native and confine the custom layout to the demo. */
+.stMainBlockContainer { max-width: 1160px; padding: 3.7rem 2rem 2.5rem; }
+.hc-top, .hc-brand, .hc-key, .hc-chart-title {
+  display: flex; align-items: center; gap: .65rem; flex-wrap: wrap;
+}
+.hc-top, .hc-chart-title { justify-content: space-between; }
+.hc-brand, .hc-badge, .hc-score small {
+  font-size: .73rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase;
+}
+.hc-brand { color: #076f65; }
+.hc-mark { display: flex; gap: 3px; align-items: flex-end; height: 22px; }
+.hc-mark i { width: 6px; background: #0e887a; height: 48%; border-radius: 2px; }
+.hc-mark i:nth-child(2) { height: 76%; }
+.hc-mark i:last-child { height: 100%; background: #173d51; }
+.hc-badge { border: 1px solid #bde6da; color: #06695d; background: #e9f8f2;
+  padding: .35rem .7rem; border-radius: 24px; font-size: .66rem; }
+.hc-head h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.6rem); letter-spacing: -.045em;
+  padding: .85rem 0 .25rem; line-height: 1.15; }
+.hc-sub { color: #496476; font-size: .96rem; }
+.hc-score { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5rem;
+  padding: 1.35rem 1.55rem; background: #102f43; color: white; border-radius: 15px;
+  background-image: radial-gradient(ellipse at 115% 150%, #006b63, transparent 70%); }
+.hc-score section { flex: 1; }
+.hc-score section:first-child { flex: 1.6; min-width: 165px; }
+.hc-score small { color: #c1e0e2; display: block; font-size: .65rem; white-space: nowrap; }
+.hc-score strong { font-size: 1.6rem; display: block; font-variant-numeric: tabular-nums; }
+.hc-score section:first-child strong { font-size: 2.9rem; letter-spacing: -.045em; line-height: 1.2; }
+.hc-chart-title { margin-bottom: .65rem; }
+.hc-chart-title b { font-size: 1.12rem; }
+.hc-key { font-size: .77rem; font-weight: 600; }
+.hc-down { color: #057469; }
+.hc-up { color: #af4726; }
+.hc-row { display: grid; grid-template-columns: minmax(0, 1fr) 44% 4rem;
+  align-items: center; column-gap: .6rem; min-height: 2.25rem; font-size: .84rem; }
+.hc-row span { overflow-wrap: anywhere; }
+.hc-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+.hc-axis { position: relative; height: 100%; background: linear-gradient(90deg,
+  transparent calc(50% - 1px), #bdcdd2 calc(50% - 1px), #bdcdd2 50%, transparent 50%); }
+.hc-axis i { position: absolute; top: calc(50% - 6px); height: 12px; }
+.hc-down i { right: 50%; background: #0b897b; border-radius: 4px 0 0 4px; }
+.hc-up i { left: 50%; background: #d46640; border-radius: 0 4px 4px 0; }
+@media (max-width: 700px) {
+  .stMainBlockContainer { padding-inline: 1rem; }
+  .hc-score { gap: .7rem; padding: 1rem; }
+  .hc-score section:first-child { flex-basis: 100%; }
+  .hc-row { grid-template-columns: minmax(0, 1fr) 32% 3.6rem; font-size: .76rem; }
+}

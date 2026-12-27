@@ -1,0 +1,79 @@
+name: Home Credit checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUTF8: "1"
+  MLFLOW_DISABLE_TELEMETRY: "true"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+      - name: Install the package and pinned linter
+        run: python -m pip install -c constraints.txt . ruff==0.13.3
+      - run: python -m pip check
+      - run: ruff check src dashboard tests
+      - run: ruff format --check src dashboard tests
+      - name: Run the synthetic suite
+        run: python -m unittest discover -s tests -v
+
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HC_ARTIFACTS: ${{ github.workspace }}/artifacts/ci/run/artifacts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the checkout contains no private inputs
+        run: |
+          test ! -e data
+          test ! -e artifacts
+          test ! -e .env
+          test ! -e .streamlit/secrets.toml
+          docker compose config --quiet
+      - name: Build the shared CPU image
+        run: docker compose build api
+      - name: Run tests without external networking
+        run: |
+          docker run --rm --network none \
+            -v "$PWD/tests:/app/tests:ro" home-credit-risk:local \
+            python -m unittest discover -s tests -v
+      - name: Create temporary serving artifacts from invented rows
+        run: |
+          mkdir -p artifacts/ci
+          docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD/tests:/app/tests:ro" -v "$PWD/artifacts/ci:/work" \
+            home-credit-risk:local python -m tests.integration.serving_fixture /work/run
+      - name: Smoke test service readiness and dashboard scoring
+        run: |
+          docker compose up --no-build --pull never --wait --wait-timeout 120
+          curl --fail --silent --show-error http://127.0.0.1:8000/health
+          curl --fail --silent --show-error http://127.0.0.1:8501/_stcore/health
+          docker compose exec -T dashboard python - < tests/integration/check_services.py
+      - name: Log startup failures
+        if: failure()
+        run: docker compose logs --tail 80
+      - name: Stop temporary services
+        if: always()
+        run: docker compose down

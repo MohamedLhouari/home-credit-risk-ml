@@ -1,0 +1,11 @@
+# Send only package source, public configuration and the synthetic request.
+**
+!pyproject.toml
+!constraints.txt
+!README.md
+!src/home_credit/**/*.py
+!configs/default.toml
+!.streamlit/config.toml
+!dashboard/app.py
+!dashboard/style.css
+!examples/application.json
